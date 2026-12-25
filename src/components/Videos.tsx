@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Video, Play, CloudOff, Loader2, Film, Sparkles, Clapperboard } from 'lucide-react';
+import { Video, Play, CloudOff, Loader2, Film, Sparkles, Clapperboard, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDriveVideos } from './useDriveVideos';
 import type { DriveVideoItem } from './useDriveVideos';
 import { trackMediaView, trackMediaModalOpen, trackEnquiryCTA } from '../gtm';
@@ -76,50 +76,56 @@ const VideoModal: React.FC<VideoModalProps> = ({ video, onClose, onPrev, onNext 
         justifyContent: 'center',
       }}>
         {/* Close */}
-        {/* <button
-          onClick={onClose}
+        <button
+          type="button"
+          onClick={e => { e.stopPropagation(); onClose(); }}
           style={{
             position: 'absolute', top: 12, right: 12, zIndex: 10,
-            background: 'rgba(0,0,0,0.7)', border: 'none', borderRadius: '50%',
-            width: 36, height: 36, cursor: 'pointer', color: '#fff',
+            background: 'rgba(15,15,28,0.82)', border: '1px solid rgba(255,255,255,0.2)',
+            borderRadius: '50%', width: 38, height: 38, cursor: 'pointer', color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
+            backdropFilter: 'blur(8px)',
           }}
-          aria-label="Close"
+          aria-label="Close video"
         >
           <X size={18} />
-        </button> */}
+        </button>
 
         {/* Prev */}
-        {/* {onPrev && (
+        {onPrev && (
           <button
-            onClick={onPrev}
+            type="button"
+            onClick={e => { e.stopPropagation(); onPrev(); }}
             style={{
               position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 10,
-              background: 'rgba(0,0,0,0.6)', border: 'none', borderRadius: '50%',
-              width: 40, height: 40, cursor: 'pointer', color: '#fff',
+              background: 'rgba(15,15,28,0.8)', border: '1px solid rgba(255,255,255,0.18)',
+              borderRadius: '50%', width: 42, height: 42, cursor: 'pointer', color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
+              backdropFilter: 'blur(8px)',
             }}
-            aria-label="Previous"
+            aria-label="Previous video"
           >
             <ChevronLeft size={22} />
           </button>
-        )} */}
+        )}
 
         {/* Next */}
-        {/* {onNext && (
+        {onNext && (
           <button
-            onClick={onNext}
+            type="button"
+            onClick={e => { e.stopPropagation(); onNext(); }}
             style={{
               position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 10,
-              background: 'rgba(0,0,0,0.6)', border: 'none', borderRadius: '50%',
-              width: 40, height: 40, cursor: 'pointer', color: '#fff',
+              background: 'rgba(15,15,28,0.8)', border: '1px solid rgba(255,255,255,0.18)',
+              borderRadius: '50%', width: 42, height: 42, cursor: 'pointer', color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
+              backdropFilter: 'blur(8px)',
             }}
-            aria-label="Next"
+            aria-label="Next video"
           >
             <ChevronRight size={22} />
           </button>
-        )} */}
+        )}
 
         {/*
           Native <video> instead of Google Drive iframe.

@@ -93,11 +93,14 @@ export async function getOrderStatus(orderId: string): Promise<OrderStatus | nul
     const data = await res.json();
     const rows: string[][] = data.values || [];
 
+    const normalizedOrderId = orderId.trim().toUpperCase();
+
     for (let i = 0; i < rows.length; i++) {
-      if (!rows[i][0] || rows[i][0] === 'Order ID') continue;
-      if (rows[i][0].toUpperCase() === orderId.toUpperCase()) {
+      const cellOrderId = (rows[i][0] || '').trim();
+      if (!cellOrderId || cellOrderId === 'Order ID') continue;
+      if (cellOrderId.toUpperCase() === normalizedOrderId) {
         return {
-          orderId:    rows[i][0]  || '',
+          orderId:    cellOrderId,
           clientName: rows[i][1]  || '',
           product:    rows[i][4]  || '',
           theme:      rows[i][5]  || '-',

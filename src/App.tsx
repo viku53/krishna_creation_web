@@ -58,6 +58,10 @@ function ScrollToTopOnNavigate() {
   const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -66,9 +70,15 @@ function ScrollToTopOnNavigate() {
       }
     }
 
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+    const scrollNow = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    scrollNow();
+    const rafId = window.requestAnimationFrame(scrollNow);
+    return () => window.cancelAnimationFrame(rafId);
   }, [pathname, search, hash]);
 
   return null;

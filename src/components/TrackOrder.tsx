@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Package, Search, CheckCircle, RefreshCw, Truck, Star,
-  Loader2, ShoppingBag, Shield, ArrowLeft,
+  Loader2, ShoppingBag, Shield, ArrowLeft, Calendar, Clock,
+  MessageCircle, Phone, AlertCircle,
 } from 'lucide-react';
 import { getOrderStatus, updateOrderStatus } from './uploadToDrive';
-import { Link } from 'react-router-dom';
+import { getWhatsAppNumber } from '../data/products';
+import { Link, useLocation } from 'react-router-dom';
 import type { OrderStatus } from './uploadToDrive';
-import { trackOrderSearch, trackOrderSearchResult } from '../gtm';
+import { trackOrderSearch, trackOrderSearchResult, trackContactInfoClick } from '../gtm';
+import MediaPageHero from './MediaPageHero';
 
 // ── Order stages ──────────────────────────────────────────────────────────────
 const STAGES = [
@@ -76,12 +79,15 @@ function toStageKey(status: string): StageKey {
 
 // ══════════════════════════════════════════════════════════════════════════════
 const TrackOrder: React.FC = () => {
+  const location = useLocation();
+  const prefillOrderId =
+    (location.state as { prefillOrderId?: string } | null)?.prefillOrderId ?? '';
   const isAdmin =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('admin') === '1';
 
   // ── Track state ────────────────────────────────────────────────────────────
-  const [orderId, setOrderId] = useState('');
+  const [orderId, setOrderId] = useState(prefillOrderId);
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<OrderStatus | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -129,6 +135,13 @@ const TrackOrder: React.FC = () => {
 
   const currentKey = order ? toStageKey(order.status) : null;
   const currentIdx = currentKey ? STAGES.findIndex(s => s.key === currentKey) : -1;
+  const whatsappNumber = getWhatsAppNumber();
+  const buildHelpUrl = (id: string) =>
+    `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      id
+        ? `Hi Krishna Creation, I need an update on my print order #${id}.`
+        : 'Hi Krishna Creation, I need help tracking my print order.'
+    )}`;
 
   return (
     <div className="track-page">
@@ -138,14 +151,21 @@ const TrackOrder: React.FC = () => {
         <link rel="canonical" href="https://krishnacreationphotography.com/track-order" />
       </Helmet>
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <div className="track-hero">
-        <div className="track-hero-icon"><Package size={32} strokeWidth={1.5} /></div>
-        <h1 className="track-hero-title">Track Your Order</h1>
-        <p className="track-hero-sub">
-          Enter the order number you received after placing your print order.
-        </p>
-      </div>
+      {/* ── Cohesive Atmospheric Hero ─────────────────────────────────── */}
+      <MediaPageHero
+        icon={<Package size={24} strokeWidth={1.75} />}
+        badge="Live Order Status"
+        title="Track Your"
+        accent="Order"
+        subtitle="Enter the order number from your checkout confirmation to view production and delivery updates."
+        backdropImage="/products/gift-combos.webp"
+        backdropPosition="center 50%"
+        stats={[
+          { icon: <Clock size={13} />, label: 'Real-Time Updates' },
+          { icon: <Truck size={13} />, label: 'Mumbai Dispatch' },
+          { icon: <MessageCircle size={13} />, label: 'WhatsApp Support' },
+        ]}
+      />
 
       {/* ── Search ────────────────────────────────────────────────────── */}
       <div className="track-search-wrap">
@@ -169,9 +189,25 @@ const TrackOrder: React.FC = () => {
         </form>
 
         {notFound && (
-          <p className="track-not-found">
-            ❌ Order <strong>{orderId}</strong> not found. Double-check the number from your confirmation screen.
-          </p>
+          <div className="track-not-found-card">
+            <AlertCircle size={20} />
+            <div>
+              <p className="track-not-found-title">Order <strong>#{orderId}</strong> not found</p>
+              <p className="track-not-found-sub">
+                Double-check the order ID from your confirmation screen, or reach out on WhatsApp for quick help.
+              </p>
+              <a
+                href={buildHelpUrl(orderId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="track-wa-help-btn"
+                onClick={() => trackContactInfoClick('WhatsApp (Track Order Not Found)')}
+              >
+                <MessageCircle size={15} />
+                <span>Ask on WhatsApp</span>
+              </a>
+            </div>
+          </div>
         )}
       </div>
 
@@ -197,7 +233,10 @@ const TrackOrder: React.FC = () => {
             <div className="track-product-info">
               <span className="track-product-name">{order.product}</span>
               {order.theme && order.theme !== '-' && (
-                <span className="track-product-theme">For : {order.clientName}</span>
+                <span className="track-product-theme">Theme: {order.theme}</span>
+              )}
+              {order.clientName && (
+                <span className="track-product-theme">For: {order.clientName}</span>
               )}
             </div>
             {order.amount && (
@@ -247,17 +286,38 @@ const TrackOrder: React.FC = () => {
 
           {/* Footer dates */}
           <div className="track-result-footer">
-            <span>📅 Ordered: <strong>{order.createdAt}</strong></span>
-            <span>🔄 Updated: <strong>{order.updatedAt}</strong></span>
+            <span className="track-meta-item"><Calendar size={14} /> Ordered: <strong>{order.createdAt}</strong></span>
+            <span className="track-meta-item"><Clock size={14} /> Updated: <strong>{order.updatedAt}</strong></span>
           </div>
 
-          {/* Payment reminder */}
-          <div className="track-payment-note text-align-center">
-            <Shield size={15} />
-            <span>
-              Orders are processed with love as soon as payment is received. 💖<br />
-              For payment details or any queries, please call/WhatsApp us at <a href="tel:+919769989807">+91 97699 89807</a>.
-            </span>
+          {/* Support & payment note */}
+          <div className="track-payment-note">
+            <Shield size={16} />
+            <div className="track-support-copy">
+              <p>
+                Orders begin crafting as soon as payment is confirmed. Need help with payment or delivery timing?
+              </p>
+              <div className="track-support-actions">
+                <a
+                  href={buildHelpUrl(order.orderId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="track-wa-help-btn"
+                  onClick={() => trackContactInfoClick('WhatsApp (Track Order Help)')}
+                >
+                  <MessageCircle size={15} />
+                  <span>WhatsApp Support</span>
+                </a>
+                <a
+                  href={`tel:+${whatsappNumber}`}
+                  className="track-call-btn"
+                  onClick={() => trackContactInfoClick('Call (Track Order Help)')}
+                >
+                  <Phone size={14} />
+                  <span>Call Studio</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       )

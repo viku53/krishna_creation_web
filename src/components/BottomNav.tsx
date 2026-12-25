@@ -42,7 +42,7 @@ function BottomNav({ scrollToTop }: BottomNavProps) {
             aria-current={isActive ? 'page' : undefined}
             onClick={() => {
               trackBottomNavClick(link.label);
-              setTimeout(scrollToTop, 100);
+              if (isActive) scrollToTop();
             }}
             className={`nav--item ${isActive ? 'nav--item__active' : ''}`}
           >

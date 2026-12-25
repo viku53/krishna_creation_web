@@ -358,6 +358,7 @@ const MugThemeSelector: React.FC<MugThemeSelectorProps> = ({ themes, selected, o
       <div className="mug-theme-grid">
         {/* "No theme" card */}
         <button
+          type="button"
           className={`mug-theme-card mug-theme-card--none ${!selected ? 'mug-theme-card--selected' : ''}`}
           onClick={() => onSelect(null)}
           aria-label="No theme – use my own photos"
@@ -369,6 +370,7 @@ const MugThemeSelector: React.FC<MugThemeSelectorProps> = ({ themes, selected, o
 
         {themes.map(theme => (
           <button
+            type="button"
             key={theme.id}
             className={`mug-theme-card ${selected?.id === theme.id ? 'mug-theme-card--selected' : ''}`}
             onClick={() => onSelect(selected?.id === theme.id ? null : theme)}

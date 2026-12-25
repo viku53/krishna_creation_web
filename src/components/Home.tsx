@@ -468,10 +468,7 @@ const Home: React.FC = () => {
               key={service.title}
               className="service-card"
               aria-label={`Explore ${service.title} service`}
-              onClick={() => {
-                trackServiceClick(service.title);
-                setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-              }}
+              onClick={() => trackServiceClick(service.title)}
             >
               <div
                 className="service-card-bg"
@@ -528,10 +525,7 @@ const Home: React.FC = () => {
             to="/photos"
             className="hero-btn-primary"
             aria-label="See Full Gallery"
-            onClick={() => {
-              trackPortfolioClick();
-              setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-            }}
+            onClick={() => trackPortfolioClick()}
           >
             <span>See Full Gallery</span>
             <ArrowRight size={17} />

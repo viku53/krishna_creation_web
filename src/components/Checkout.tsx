@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -20,8 +21,12 @@ import {
   X,
   PackageCheck,
   Search,
+  Palette,
+  Frame,
+  Ruler,
+  Layers,
 } from 'lucide-react';
-import type { PrintProduct } from '../data/products';
+import { getWhatsAppNumber, type PrintProduct } from '../data/products';
 import { sendOrderNotification, ENABLE_NOTIFICATIONS } from './sendNotification';
 import { uploadOrderToDrive } from './uploadToDrive';
 import {
@@ -239,12 +244,35 @@ const Checkout: React.FC = () => {
 
   const hasCustomisation = selectedTheme || selectedFrame || selectedSize;
 
+  const contactNumber = getWhatsAppNumber();
+
   if (!product) {
-    return null;
+    return (
+      <div className="checkout-page">
+        <Helmet>
+          <title>Checkout | Krishna Creation Instant Printing</title>
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
+        <div className="checkout-empty-state">
+          <div className="checkout-empty-icon"><ShoppingBag size={36} /></div>
+          <h2>Your checkout session is empty</h2>
+          <p>
+            Select a personalized mug, frame, keychain, or gift combo to upload your photos and place an order.
+          </p>
+          <Link to="/instant-printing" className="checkout-success-btn checkout-success-btn--primary">
+            <ArrowLeft size={16} /> Back to Print Store
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="checkout-page">
+      <Helmet>
+        <title>Checkout | Krishna Creation Instant Printing</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       {/* ── Top bar ──────────────────────────────────────────────────── */}
       <div className="checkout-topbar">
         <button onClick={() => navigate(-1)} className="checkout-back-btn">
@@ -271,6 +299,7 @@ const Checkout: React.FC = () => {
         ))}
       </div>
 
+      <div className="checkout-shell">
       <div className="checkout-content">
 
         {/* ═══ STEP 0: ORDER REVIEW ═══ */}
@@ -281,7 +310,7 @@ const Checkout: React.FC = () => {
             {/* Product card */}
             <div className="checkout-product-card">
               <div className="checkout-product-visual" style={{ background: product.gradient }}>
-                <span className="checkout-product-emoji">{product.emoji}</span>
+                <img src={product.image} alt={product.imageAlt} className="checkout-product-img" />
               </div>
               <div className="checkout-product-info">
                 <h3 className="checkout-product-name">{product.title}</h3>
@@ -298,26 +327,28 @@ const Checkout: React.FC = () => {
             {/* Customisation */}
             {hasCustomisation && (
               <div className="checkout-custom-card">
-                <div className="checkout-mini-heading">✨ Customisation Details</div>
+                <div className="checkout-mini-heading">
+                  <Sparkles size={13} /> Customisation Details
+                </div>
                 {selectedTheme && (
                   <div className="checkout-custom-row">
-                    <span>🎨 Theme</span><span>{selectedTheme}</span>
+                    <span><Palette size={13} /> Theme</span><span>{selectedTheme}</span>
                   </div>
                 )}
                 {selectedFrame && (
                   <div className="checkout-custom-row">
-                    <span>🖼️ Frame Style</span><span>{selectedFrame}</span>
+                    <span><Frame size={13} /> Frame Style</span><span>{selectedFrame}</span>
                   </div>
                 )}
                 {selectedSize && (
                   <div className="checkout-custom-row">
-                    <span>📐 Print Size</span>
+                    <span><Ruler size={13} /> Print Size</span>
                     <span>{selectedSize}{selectedSizeDims ? ` · ${selectedSizeDims}` : ''}</span>
                   </div>
                 )}
                 {quantity > 1 && (
                   <div className="checkout-custom-row">
-                    <span>🔢 Quantity</span><span>{quantity} prints</span>
+                    <span><Layers size={13} /> Quantity</span><span>{quantity} prints</span>
                   </div>
                 )}
               </div>
@@ -448,7 +479,7 @@ const Checkout: React.FC = () => {
               <div className="checkout-order-mini" style={{ marginTop: '1rem' }}>
                 <div className="checkout-order-mini-left">
                   <div className="checkout-order-mini-emoji" style={{ background: product.gradient }}>
-                    {product.emoji}
+                    <img src={product.image} alt={product.imageAlt} className="checkout-product-img" />
                   </div>
                   <div>
                     <div className="checkout-order-mini-name">{product.title}</div>
@@ -549,10 +580,10 @@ const Checkout: React.FC = () => {
               </div>
 
               {/* Contact note */}
-              <p className="checkout-success-note">
-                📞 Confirmation call to <strong>{phone}</strong><br />
-                📧 Details sent to <strong>{email}</strong>
-              </p>
+              <div className="checkout-success-note">
+                <span><Phone size={14} /> Confirmation call to <strong>{phone}</strong></span>
+                <span><Mail size={14} /> Details sent to <strong>{email}</strong></span>
+              </div>
 
               {/* Actions */}
               <div className="checkout-success-actions">
@@ -573,6 +604,62 @@ const Checkout: React.FC = () => {
 
       </div>
 
+      {/* Desktop Sticky Order Summary Sidebar (Steps 0 & 1) */}
+      {step < 2 && (
+        <aside className="checkout-sidebar" aria-label="Order summary">
+          <div className="checkout-sidebar-card">
+            <h3 className="checkout-sidebar-title">Order Summary</h3>
+            <div className="checkout-sidebar-product">
+              <div className="checkout-sidebar-thumb" style={{ background: product.gradient }}>
+                <img src={product.image} alt={product.imageAlt} className="checkout-product-img" />
+              </div>
+              <div className="checkout-sidebar-info">
+                <strong>{product.title}</strong>
+                <span>{variant || `${imageCount} photo${imageCount !== 1 ? 's' : ''}`}</span>
+              </div>
+            </div>
+
+            <div className="checkout-price-divider" />
+
+            <div className="checkout-price-row">
+              <span>Subtotal</span>
+              <span>₹{basePrice}</span>
+            </div>
+            <div className="checkout-price-row">
+              <span>Delivery</span>
+              <span className={deliveryFee === 0 ? 'checkout-free' : ''}>
+                {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
+              </span>
+            </div>
+            <div className="checkout-price-divider" />
+            <div className="checkout-price-row checkout-price-total">
+              <span>Total</span>
+              <span>₹{totalPrice}</span>
+            </div>
+
+            <div className="checkout-sidebar-guarantees">
+              <span><Shield size={13} /> Payment after confirmation</span>
+              <span><Truck size={13} /> Free delivery on ₹999+</span>
+              <span><Clock size={13} /> Crafted fresh in Mumbai</span>
+            </div>
+
+            <a
+              href={`https://wa.me/${contactNumber}?text=${encodeURIComponent(
+                `Hi Krishna Creation, I have a question about my checkout for ${product.title} (₹${totalPrice}).`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="checkout-sidebar-wa"
+              onClick={() => trackContactInfoClick('WhatsApp (Checkout Sidebar Help)')}
+            >
+              <MessageCircle size={15} />
+              <span>Need help? WhatsApp us</span>
+            </a>
+          </div>
+        </aside>
+      )}
+      </div>
+
       {/* Unavailable modal (fallback) */}
       {showUnavailable && (
         <div className="unavailable-overlay" onClick={() => setShowUnavailable(false)}>
@@ -586,11 +673,11 @@ const Checkout: React.FC = () => {
               Please reach out to us directly to place your order!
             </p>
             <div className="unavailable-actions">
-              <a href={`tel:+${import.meta.env.VITE_CONTACT_NUMBER}`} className="unavailable-btn unavailable-btn--call" onClick={() => trackContactInfoClick('Call Us (Checkout Unavailable)')}>
+              <a href={`tel:+${contactNumber}`} className="unavailable-btn unavailable-btn--call" onClick={() => trackContactInfoClick('Call Us (Checkout Unavailable)')}>
                 <Phone size={16} /> Call Us
               </a>
               <a
-                href={`https://wa.me/${import.meta.env.VITE_CONTACT_NUMBER}`}
+                href={`https://wa.me/${contactNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="unavailable-btn unavailable-btn--wa"
