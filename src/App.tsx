@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ComponentType } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import Home from "./components/Home";
 import BottomNav from "./components/BottomNav";
 import AnalyticsHead from "./components/AnalyticsHead";
@@ -50,6 +50,40 @@ const PageLoader = () => (
   </div>
 );
 
+/**
+ * Automatically scrolls to the top on every route navigation (including Print and all sub-pages),
+ * while leaving explicit hash-anchor navigations (e.g. #contact-us) untouched.
+ */
+function ScrollToTopOnNavigate() {
+  const { pathname, search, hash } = useLocation();
+
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+
+    const scrollNow = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    scrollNow();
+    const rafId = window.requestAnimationFrame(scrollNow);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname, search, hash]);
+
+  return null;
+}
+
 export function AppContent({ routes = defaultRoutes }: { routes?: RouteComponentMap }) {
   // ── GTM: track every SPA page navigation + scroll depth ──
   usePageTracking();
@@ -57,14 +91,13 @@ export function AppContent({ routes = defaultRoutes }: { routes?: RouteComponent
   const showComingSoon = import.meta.env.VITE_SHOW_COMING_SOON === 'true';
 
   const scrollToTop = () => {
-    document.documentElement.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    document.documentElement.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   };
 
   return (
     <div className="min-h-screen w-full overflow-x-clip app-shell flex flex-col">
+      <ScrollToTopOnNavigate />
       <AnalyticsHead />
       <main className="flex-1 min-w-0 w-full">
         <Suspense fallback={<PageLoader />}>

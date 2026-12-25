@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import MediaModal from './MediaModal';
 import { useMediaModal } from './useMediaModal';
-import { Camera, Sparkles, Heart, Video } from 'lucide-react';
+import { Camera, Sparkles, Heart, Video, ZoomIn } from 'lucide-react';
 import { trackMediaView, trackMediaModalOpen, trackEnquiryCTA } from '../gtm';
 import MediaPageHero from './MediaPageHero';
 
@@ -85,16 +85,6 @@ function buildPhotoList(): PhotoItem[] {
 
 const ALL_PHOTOS = buildPhotoList();
 
-// ─── Fisher-Yates shuffle (seeded per session) ───────────────────────────────
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 // ─── Constants ────────────────────────────────────────────────────────────────
 const INITIAL_BATCH = 20;
 const LOAD_MORE_BATCH = 12;
@@ -118,8 +108,8 @@ const Photos: React.FC = () => {
     visibleCountRef.current = visibleCount;
   }, [visibleCount]);
 
-  // Shuffle once per mount, then filter by category
-  const shuffled = useMemo(() => shuffle(ALL_PHOTOS), []);
+  // Keep deterministic order so SSR pre-render and client hydration always match
+  const shuffled = ALL_PHOTOS;
 
   const filteredPhotos = useMemo(() => {
     if (selected === 'All') return shuffled;
@@ -298,7 +288,7 @@ const Photos: React.FC = () => {
               decoding="async"
             />
             <div className="photo-card-overlay">
-              <div className="photo-card-zoom">⊕</div>
+              <div className="photo-card-zoom"><ZoomIn size={20} /></div>
             </div>
           </div>
         ))}

@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Helmet } from 'react-helmet-async';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, Upload, X, Star, ImagePlus, ZoomIn,
+  ArrowLeft, ArrowRight, Upload, X, Star, ImagePlus, ZoomIn,
   Check, Minus, Plus, Sparkles, PackageCheck, Truck, MessageCircle,
+  ShieldCheck, Gift, Clock,
 } from 'lucide-react';
-import { findProductBySlug, giftCombos, buildWhatsAppOrderUrl, type GiftCombo } from '../data/products';
+import { products, findProductBySlug, giftCombos, buildWhatsAppOrderUrl, type GiftCombo } from '../data/products';
 import { useMediaModal } from './useMediaModal';
 import MediaModal from './MediaModal';
 import {
@@ -357,6 +358,7 @@ const MugThemeSelector: React.FC<MugThemeSelectorProps> = ({ themes, selected, o
       <div className="mug-theme-grid">
         {/* "No theme" card */}
         <button
+          type="button"
           className={`mug-theme-card mug-theme-card--none ${!selected ? 'mug-theme-card--selected' : ''}`}
           onClick={() => onSelect(null)}
           aria-label="No theme – use my own photos"
@@ -368,6 +370,7 @@ const MugThemeSelector: React.FC<MugThemeSelectorProps> = ({ themes, selected, o
 
         {themes.map(theme => (
           <button
+            type="button"
             key={theme.id}
             className={`mug-theme-card ${selected?.id === theme.id ? 'mug-theme-card--selected' : ''}`}
             onClick={() => onSelect(selected?.id === theme.id ? null : theme)}
@@ -692,14 +695,14 @@ const ProductDetail: React.FC = () => {
       {/* Topbar */}
       <div className="pdp-topbar">
         <button onClick={() => navigate('/instant-printing')} className="pdp-back-btn">
-          <ArrowLeft size={17} /><span>All Products</span>
+          <ArrowLeft size={16} /><span>All Products</span>
         </button>
-        <span className="pdp-topbar-crumb">{product.title}</span>
+        <span className="pdp-topbar-crumb">Print Store / {product.title}</span>
       </div>
 
       {/* Main Responsive Split Shell (Desktop 2-col showcase, Mobile 1-col zero-overflow) */}
       <div className="pdp-shell">
-        {/* Hero Product Gallery Card */}
+        {/* Sticky Hero Product Gallery Column */}
         <div className="pdp-gallery">
           <div className="pdp-hero-card">
             <img
@@ -721,25 +724,92 @@ const ProductDetail: React.FC = () => {
               </span>
             </div>
           </div>
+
+          {/* Combo variant thumbnail strip */}
+          {isCombo && (
+            <div className="pdp-thumb-strip" aria-label="Choose gift combo preview">
+              {giftCombos.map(combo => (
+                <button
+                  key={combo.id}
+                  type="button"
+                  className={`pdp-thumb-btn ${selectedCombo.id === combo.id ? 'pdp-thumb-btn--active' : ''}`}
+                  onClick={() => setSelectedCombo(combo)}
+                  aria-label={`Preview ${combo.title}`}
+                >
+                  <img src={combo.image} alt={combo.title} width={120} height={120} />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Studio Guarantees Grid */}
+          <div className="pdp-trust-grid" aria-label="Product guarantees">
+            <div className="pdp-trust-item">
+              <Truck size={16} />
+              <div>
+                <strong>Same-Day Dispatch</strong>
+                <span>Across Mumbai</span>
+              </div>
+            </div>
+            <div className="pdp-trust-item">
+              <ShieldCheck size={16} />
+              <div>
+                <strong>Lab-Grade Print</strong>
+                <span>Vibrant &amp; fade-resistant</span>
+              </div>
+            </div>
+            <div className="pdp-trust-item">
+              <Gift size={16} />
+              <div>
+                <strong>Gift-Ready Pack</strong>
+                <span>Safe protective boxing</span>
+              </div>
+            </div>
+            <div className="pdp-trust-item">
+              <Clock size={16} />
+              <div>
+                <strong>Quick Support</strong>
+                <span>WhatsApp design help</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Info & Interactive Customizer */}
+        {/* Info & Interactive Customizer Column */}
         <div className="pdp-info">
           <div className="pdp-header-card">
-            <div className="pdp-price-row">
-              <div className="pdp-price-badge">
-                {isPrint && selectedSize
-                  ? `₹${selectedSize.price}/print`
-                  : isCombo
-                    ? `₹${selectedCombo.price}`
-                    : product.price}
-              </div>
-              <span className="pdp-eyebrow">Personalized Gift · Mumbai Studio</span>
+            <div className="pdp-meta-row">
+              <span className="pdp-eyebrow">Mumbai Studio · Personalized Gift</span>
+              <span className="pdp-inline-rating">
+                <Star size={13} fill="#f59e0b" color="#f59e0b" />
+                <strong>{product.rating}</strong> ({product.reviews} reviews)
+              </span>
             </div>
+
             <h1 className="pdp-title">{product.title}</h1>
             <p className="pdp-subtitle">{product.subtitle}</p>
 
-            {/* Tags */}
+            <div className="pdp-price-block">
+              <span className="pdp-price-main">
+                {isPrint && selectedSize
+                  ? `₹${selectedSize.price}`
+                  : isCombo
+                    ? `₹${selectedCombo.price}`
+                    : product.price}
+              </span>
+              {isPrint && selectedSize && <span className="pdp-price-unit">per print</span>}
+              {isCombo && (
+                <>
+                  <span className="pdp-price-compare">₹{selectedCombo.compareAtPrice}</span>
+                  <span className="pdp-price-save">
+                    Save ₹{selectedCombo.compareAtPrice - selectedCombo.price}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p className="pdp-description-copy">{product.description}</p>
+
             <div className="pdp-tags">
               {product.tags.map(tag => <span key={tag} className="pdp-tag">{tag}</span>)}
             </div>
@@ -750,7 +820,8 @@ const ProductDetail: React.FC = () => {
           <>
             <div className="pdp-desc-section">
               <h3 className="pdp-section-heading">
-                {canonicalId === 'magic-mugs' ? '✨ Heat-Reveal Magic Mug' : '☕ Ceramic Photo Mug'}
+                <span className="pdp-step-num">01</span>
+                {canonicalId === 'magic-mugs' ? 'Heat-Reveal Magic Mug' : 'Ceramic Photo Mug'}
               </h3>
               <p className="pdp-desc-text">
                 {canonicalId === 'magic-mugs'
@@ -801,7 +872,7 @@ const ProductDetail: React.FC = () => {
         {isFrame && (
           <>
             <div className="pdp-desc-section">
-              <h3 className="pdp-section-heading">🖼️ Choose a Frame Style</h3>
+              <h3 className="pdp-section-heading"><span className="pdp-step-num">01</span>Choose a Frame Style</h3>
               <p className="pdp-desc-text">
                 Select your preferred frame material and finish, then upload 1 photo.
               </p>
@@ -836,7 +907,7 @@ const ProductDetail: React.FC = () => {
         {isPrint && (
           <>
             <div className="pdp-desc-section">
-              <h3 className="pdp-section-heading">🖨️ Choose Print Size</h3>
+              <h3 className="pdp-section-heading"><span className="pdp-step-num">01</span>Choose Print Size</h3>
               <p className="pdp-desc-text">
                 Gallery-quality prints on premium archival paper. Select your size and quantity.
               </p>
@@ -883,7 +954,7 @@ const ProductDetail: React.FC = () => {
         {isKeychain && (
           <>
             <div className="pdp-desc-section">
-              <h3 className="pdp-section-heading">🔑 Choose Keychain Shape</h3>
+              <h3 className="pdp-section-heading"><span className="pdp-step-num">01</span>Choose Keychain Shape</h3>
               <p className="pdp-desc-text">
                 Durable stainless metal &amp; acrylic photo keychains. Pick your shape and upload up to 3 photos.
               </p>
@@ -910,7 +981,7 @@ const ProductDetail: React.FC = () => {
         {isCombo && (
           <>
             <div className="pdp-desc-section">
-              <h3 className="pdp-section-heading">🎁 Choose Gift Combo Box</h3>
+              <h3 className="pdp-section-heading"><span className="pdp-step-num">01</span>Choose Gift Combo Box</h3>
               <p className="pdp-desc-text">
                 Save more with our curated gift bundles. Pick a gift box and upload photos to personalize all included keepsakes.
               </p>
@@ -937,8 +1008,8 @@ const ProductDetail: React.FC = () => {
           </>
         )}
 
-        {/* ══════════════ CTA ──────────────────────────────────────────────────── */}
-        <div className="pdp-cta-section">
+        {/* ══════════════ CTA ORDER SUMMARY CARD ───────────────────────────────── */}
+        <div className="pdp-order-card">
           {(() => {
             const waProductName = isCombo
               ? selectedCombo.title
@@ -953,70 +1024,126 @@ const ProductDetail: React.FC = () => {
                 ? `₹${selectedCombo.price}`
                 : product.price;
             const waNumericPrice = customPrice ?? (isCombo ? selectedCombo.price : product.numericPrice);
+            const selectedVariantLabel = isCombo
+              ? selectedCombo.title
+              : isPrint && selectedSize
+                ? `${selectedSize.label} × ${quantity}`
+                : isKeychain
+                  ? `${selectedShape.label} shape`
+                  : selectedTheme?.name || selectedFrame?.name || 'Standard Custom';
+            const qualifiesFreeDelivery = waNumericPrice >= 999;
 
             return (
-              <div className="pdp-cta-group">
-                <button
-                  id="pdp-add-to-cart-btn"
-                  className={`pdp-cta-btn ${!canCheckout() ? 'pdp-cta-btn--disabled' : ''}`}
-                  disabled={!canCheckout()}
-                  onClick={() => {
-                    const unitPrice = isPrint
-                      ? selectedSize?.price ?? 0
-                      : isCombo
-                        ? selectedCombo.price
-                        : product.numericPrice;
-                    const variant = isCombo
-                      ? selectedCombo.title
-                      : isKeychain
-                        ? `${selectedShape.label} Keychain`
-                        : selectedTheme?.name || selectedFrame?.name || selectedSize?.label;
-                    trackAddToCart(product.id, product.title, unitPrice, quantity, variant);
-                    navigatingToCheckoutRef.current = true;
-                    navigate('/checkout', {
-                      state: {
-                        product,
-                        images,           // File[] for Drive upload
-                        imageCount: images.length,
-                        previewUrls,
-                        selectedTheme: isCombo
-                          ? selectedCombo.title
-                          : isKeychain
-                            ? `Shape: ${selectedShape.label}`
-                            : selectedTheme?.name,
-                        selectedFrame: selectedFrame?.name,
-                        selectedSize: selectedSize?.label,
-                        selectedSizeDims: selectedSize?.dims,
-                        quantity,
-                        customPrice,
-                      },
-                    });
-                  }}
-                >
-                  <PackageCheck size={18} />
-                  {!canCheckout() ? ctaHint() : `Order Now · ${ctaPrice}`}
-                </button>
-                <a
-                  href={buildWhatsAppOrderUrl(waProductName, waPrice)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pdp-wa-btn"
-                  onClick={() => trackWhatsAppOrderClick(product.id, waProductName, waNumericPrice, 'product_detail')}
-                >
-                  <MessageCircle size={17} />
-                  <span>Order on WhatsApp</span>
-                </a>
-              </div>
+              <>
+                <div className="pdp-order-summary">
+                  <div>
+                    <span className="pdp-order-label">Ready to Order</span>
+                    <div className="pdp-order-variant">{selectedVariantLabel}</div>
+                  </div>
+                  <div className="pdp-order-total-wrap">
+                    <span className="pdp-order-total">{ctaPrice}</span>
+                    <span className="pdp-order-shipping">
+                      {qualifiesFreeDelivery ? 'FREE Mumbai Delivery' : '+₹49 delivery (Free ₹999+)'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pdp-cta-group">
+                  <button
+                    id="pdp-add-to-cart-btn"
+                    className={`pdp-cta-btn ${!canCheckout() ? 'pdp-cta-btn--disabled' : ''}`}
+                    disabled={!canCheckout()}
+                    onClick={() => {
+                      const unitPrice = isPrint
+                        ? selectedSize?.price ?? 0
+                        : isCombo
+                          ? selectedCombo.price
+                          : product.numericPrice;
+                      const variant = isCombo
+                        ? selectedCombo.title
+                        : isKeychain
+                          ? `${selectedShape.label} Keychain`
+                          : selectedTheme?.name || selectedFrame?.name || selectedSize?.label;
+                      trackAddToCart(product.id, product.title, unitPrice, quantity, variant);
+                      navigatingToCheckoutRef.current = true;
+                      navigate('/checkout', {
+                        state: {
+                          product,
+                          images,
+                          imageCount: images.length,
+                          previewUrls,
+                          selectedTheme: isCombo
+                            ? selectedCombo.title
+                            : isKeychain
+                              ? `Shape: ${selectedShape.label}`
+                              : selectedTheme?.name,
+                          selectedFrame: selectedFrame?.name,
+                          selectedSize: selectedSize?.label,
+                          selectedSizeDims: selectedSize?.dims,
+                          quantity,
+                          customPrice,
+                        },
+                      });
+                    }}
+                  >
+                    <PackageCheck size={18} />
+                    {!canCheckout() ? ctaHint() : `Order Now · ${ctaPrice}`}
+                  </button>
+                  <a
+                    href={buildWhatsAppOrderUrl(waProductName, waPrice)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pdp-wa-btn"
+                    onClick={() => trackWhatsAppOrderClick(product.id, waProductName, waNumericPrice, 'product_detail')}
+                  >
+                    <MessageCircle size={17} />
+                    <span>Order on WhatsApp</span>
+                  </a>
+                </div>
+                {!canCheckout() && (
+                  <p className="pdp-cta-hint">
+                    {ctaHint()} — or tap <strong>Order on WhatsApp</strong> to share photos in chat
+                  </p>
+                )}
+              </>
             );
           })()}
-          {!canCheckout() && (
-            <p className="pdp-cta-hint">
-              {ctaHint()} — or tap <strong>Order on WhatsApp</strong> to share photos in chat
-            </p>
-          )}
         </div>
         </div>
       </div>
+
+      {/* Cross-sell: More Personalized Gifts */}
+      <section className="pdp-related-section" aria-label="More personalized gifts">
+        <div className="pdp-related-head">
+          <h2>More Personalized Gifts</h2>
+          <Link to="/instant-printing" className="pdp-related-all">
+            View All <ArrowRight size={14} />
+          </Link>
+        </div>
+        <div className="pdp-related-grid">
+          {products
+            .filter(item => item.id !== canonicalId)
+            .slice(0, 3)
+            .map(item => (
+              <Link
+                key={item.id}
+                to={`/instant-printing/${item.id}`}
+                className="pdp-related-card"
+              >
+                <div className="pdp-related-img-wrap">
+                  <img src={item.image} alt={item.imageAlt} loading="lazy" width={400} height={400} />
+                  <span className="pdp-related-price">{item.price}</span>
+                </div>
+                <div className="pdp-related-body">
+                  <h3>{item.title}</h3>
+                  <span>
+                    <Truck size={11} /> Same-Day Mumbai
+                  </span>
+                </div>
+              </Link>
+            ))}
+        </div>
+      </section>
 
       {/* Media Modal */}
       <MediaModal

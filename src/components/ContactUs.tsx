@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react';
 import { sendContactNotification, ENABLE_NOTIFICATIONS } from './sendNotification';
+import { getWhatsAppNumber } from '../data/products';
+import MediaPageHero from './MediaPageHero';
 import {
   trackContactFormSubmit,
   trackContactFormSuccess,
@@ -31,7 +33,7 @@ const owners = [
     name: 'Nikunj Sindhwad',
     role: 'Owner & Lead Photographer',
     experience: '15+',
-    avatar: '👨‍🎨',
+    avatar: 'NS',
     description:
       'With over 15 years behind the lens, Nikunj brings a masterful eye for candid storytelling and cinematic wedding photography. His passion for capturing genuine emotions has made Krishna Creation a trusted name across hundreds of celebrations.',
     specialties: ['Wedding Photography', 'Candid Portraits'],
@@ -40,7 +42,7 @@ const owners = [
     name: 'Kunj Sindhwad',
     role: 'Owner & Creative Director',
     experience: '10+',
-    avatar: '🎬',
+    avatar: 'KS',
     description:
       'Kunj\'s 10+ years of creative expertise shine through every frame and film. Specializing in pre-wedding shoots and event videography, he blends modern aesthetics with timeless artistry to craft unforgettable visual experiences.',
     specialties: ['Pre-wedding Shoots', 'Creative Direction'],
@@ -48,19 +50,21 @@ const owners = [
 ];
 
 // ── Contact Info ───────────────────────────────────────────────
+const STUDIO_CONTACT_NUMBER = getWhatsAppNumber();
+
 const contactInfo = [
   {
     icon: Phone,
     label: 'Call Us',
-    value: `+${import.meta.env.VITE_CONTACT_NUMBER}`,
-    href: 'tel:+' + import.meta.env.VITE_CONTACT_NUMBER,
+    value: `+${STUDIO_CONTACT_NUMBER}`,
+    href: `tel:+${STUDIO_CONTACT_NUMBER}`,
     color: '#3b82f6',
   },
   {
     icon: MessageCircle,
     label: 'WhatsApp',
     value: 'Chat with us',
-    href: 'https://wa.me/' + import.meta.env.VITE_CONTACT_NUMBER,
+    href: `https://wa.me/${STUDIO_CONTACT_NUMBER}`,
     color: '#22c55e',
   },
   {
@@ -184,119 +188,90 @@ const ContactUs: React.FC = () => {
           }
         })}</script>
       </Helmet>
-      {/* ── Decorative blobs ──────────────────────────────────── */}
-      <div className="cs-blob cs-blob--1" />
-      <div className="cs-blob cs-blob--2" />
+      {/* ══════════════════════════════════════════════════════════
+           COHESIVE STUDIO HERO
+      ══════════════════════════════════════════════════════════ */}
+      <MediaPageHero
+        icon={<Heart size={24} strokeWidth={1.75} />}
+        badge="Get In Touch · Mumbai Studio"
+        title="Let's Create"
+        accent="Something Beautiful"
+        subtitle="From intimate ring ceremonies to grand weddings, live printing booths, and custom gifts — tell us your date for a personalized quote within 24 hours."
+        backdropImage="/photos/Wedding/01.webp"
+        backdropPosition="center 22%"
+        stats={[
+          { icon: <Clock size={13} />, label: 'Reply Within 24 Hours' },
+          { icon: <MapPin size={13} />, label: 'Kandivali, Mumbai' },
+          { icon: <Award size={13} />, label: '15+ Years Experience' },
+        ]}
+      />
 
       {/* ══════════════════════════════════════════════════════════
-           HERO SECTION
+           2-COLUMN BOOKING & DIRECT CONTACT SPLIT
       ══════════════════════════════════════════════════════════ */}
-      <section className="contact-hero">
-        <div className="contact-hero-badge">
-          <Heart size={14} /> Get In Touch
-        </div>
-        <h1 className="contact-hero-title">
-          Let's Create<br />
-          <span className="contact-hero-accent">Something Beautiful</span>
-        </h1>
-        <p className="contact-hero-sub">
-          Have an upcoming celebration? From intimate ring ceremonies to grand
-          destination weddings — we bring your vision to life with cinematic
-          storytelling and heartfelt photography.
-        </p>
-      </section>
+      <section className="contact-split-section" id="contact-us">
+        <div className="contact-split-grid">
+          {/* Left column: Direct contact + Studio info */}
+          <aside className="contact-split-aside">
+            <div className="section-label">
+              <Phone size={15} /> Reach Us Directly
+            </div>
+            <h2 className="contact-aside-title">Talk to Our Team</h2>
+            <p className="contact-aside-desc">
+              Prefer a quick chat? Call, WhatsApp, or DM us on Instagram — we respond fast.
+            </p>
 
-      {/* ══════════════════════════════════════════════════════════
-           OWNERS / TEAM SECTION
-      ══════════════════════════════════════════════════════════ */}
-      <section className="contact-section">
-        <div className="section-label">
-          <Users size={16} /> Meet the Artists
-        </div>
-        <h2 className="section-heading">The Creative Minds Behind Krishna Creation</h2>
-        <p className="section-desc">
-          Two brothers, one shared passion — capturing life's most beautiful
-          moments with artistry and authenticity.
-        </p>
+            <div className="contact-cards-stack">
+              {contactInfo.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-info-card"
+                  onClick={() => trackContactInfoClick(item.label)}
+                >
+                  <div
+                    className="contact-info-icon"
+                    style={{ background: `${item.color}20`, color: item.color }}
+                  >
+                    <item.icon size={20} />
+                  </div>
+                  <div className="contact-info-text">
+                    <span className="contact-info-label">{item.label}</span>
+                    <span className="contact-info-value">{item.value}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
 
-        <div className="owners-grid">
-          {owners.map((owner) => (
-            <div key={owner.name} className="owner-card">
-              {/* Avatar */}
-              <div className="owner-avatar">{owner.avatar}</div>
-
-              {/* Info */}
-              <div className="owner-info">
-                <h3 className="owner-name">{owner.name}</h3>
-                <span className="owner-role">{owner.role}</span>
-                <p className="owner-desc">{owner.description}</p>
-
-                {/* Experience badge */}
-                <div className="owner-exp">
-                  <Award size={16} />
-                  <span>
-                    <strong>{owner.experience} Years</strong> of Experience
-                  </span>
+            <div className="contact-studio-card">
+              <div className="contact-studio-row">
+                <MapPin size={16} />
+                <div>
+                  <strong>Studio Address</strong>
+                  <span>Solitaire Edge, Kandivali, Mumbai, Maharashtra – 400101</span>
                 </div>
-
-                {/* Specialties */}
-                <div className="owner-tags">
-                  {owner.specialties.map((tag) => (
-                    <span key={tag} className="owner-tag">
-                      <Star size={10} /> {tag}
-                    </span>
-                  ))}
+              </div>
+              <div className="contact-studio-row">
+                <Clock size={16} />
+                <div>
+                  <strong>Response Window</strong>
+                  <span>Same-day quotes · Mumbai, Navi Mumbai &amp; Thane</span>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+          </aside>
 
-      {/* ══════════════════════════════════════════════════════════
-           CONTACT INFO CARDS
-      ══════════════════════════════════════════════════════════ */}
-      <section className="contact-section" id='contact-us'>
-        <div className="section-label">
-          <Phone size={16} /> Reach Us Directly
-        </div>
-        <div className="contact-cards-row">
-          {contactInfo.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-info-card"
-              onClick={() => trackContactInfoClick(item.label)}
-            >
-              <div
-                className="contact-info-icon"
-                style={{ background: `${item.color}20`, color: item.color }}
-              >
-                <item.icon size={22} />
-              </div>
-              <div className="contact-info-text">
-                <span className="contact-info-label">{item.label}</span>
-                <span className="contact-info-value">{item.value}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════
-           BOOKING FORM
-      ══════════════════════════════════════════════════════════ */}
-      <section className="contact-section">
-        <div className="section-label">
-          <Camera size={16} /> Book a Session
-        </div>
-        <h2 className="section-heading">Tell Us About Your Event</h2>
-        <p className="section-desc">
-          Fill in the details below and we'll get back to you within 24 hours
-          with a personalized quote.
-        </p>
+          {/* Right column: Booking form */}
+          <div className="contact-split-main">
+            <div className="section-label">
+              <Camera size={15} /> Book a Session
+            </div>
+            <h2 className="section-heading">Tell Us About Your Event</h2>
+            <p className="section-desc">
+              Share your event details and we&apos;ll send a personalized quote within 24 hours.
+            </p>
 
         {/* ── Success State ──────────────────────────────── */}
         {formState === 'sent' ? (
@@ -420,7 +395,11 @@ const ContactUs: React.FC = () => {
                     if (target.type !== 'date') {
                       target.type = 'date';
                     }
-                    dateRef.current?.showPicker();
+                    try {
+                      dateRef.current?.showPicker?.();
+                    } catch {
+                      // Ignore browsers that block programmatic date picker opening
+                    }
                   }}
                   onBlur={(e) => {
                     const target = e.target as HTMLInputElement;
@@ -504,11 +483,52 @@ const ContactUs: React.FC = () => {
               )}
             </button>
             <p className="form-privacy">
-              🔒 We respect your privacy. Your information is kept confidential
-              and used solely to respond to your inquiry.
+              Your details are kept confidential and used solely to respond to your inquiry.
             </p>
           </form>
         )}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════
+           OWNERS / TEAM SECTION
+      ══════════════════════════════════════════════════════════ */}
+      <section className="contact-section">
+        <div className="section-label">
+          <Users size={15} /> Meet the Artists
+        </div>
+        <h2 className="section-heading">The Creative Minds Behind Krishna Creation</h2>
+        <p className="section-desc">
+          Two brothers, one shared passion — capturing life&apos;s most beautiful
+          moments with artistry and authenticity.
+        </p>
+
+        <div className="owners-grid">
+          {owners.map((owner) => (
+            <div key={owner.name} className="owner-card">
+              <div className="owner-avatar">{owner.avatar}</div>
+              <div className="owner-info">
+                <h3 className="owner-name">{owner.name}</h3>
+                <span className="owner-role">{owner.role}</span>
+                <p className="owner-desc">{owner.description}</p>
+                <div className="owner-exp">
+                  <Award size={16} />
+                  <span>
+                    <strong>{owner.experience} Years</strong> of Experience
+                  </span>
+                </div>
+                <div className="owner-tags">
+                  {owner.specialties.map((tag) => (
+                    <span key={tag} className="owner-tag">
+                      <Star size={10} /> {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Service Unavailable Modal ─────────────────────────── */}
@@ -525,12 +545,12 @@ const ContactUs: React.FC = () => {
               Please reach out to us directly — we'd love to hear from you!
             </p>
             <div className="unavailable-actions">
-              <a href={`tel:+${import.meta.env.VITE_CONTACT_NUMBER}`} className="unavailable-btn unavailable-btn--call" onClick={() => trackContactInfoClick('Call Us (Contact Unavailable)')}>
+              <a href={`tel:+${STUDIO_CONTACT_NUMBER}`} className="unavailable-btn unavailable-btn--call" onClick={() => trackContactInfoClick('Call Us (Contact Unavailable)')}>
                 <Phone size={16} />
                 Call Us
               </a>
               <a
-                href={`https://wa.me/${import.meta.env.VITE_CONTACT_NUMBER}`}
+                href={`https://wa.me/${STUDIO_CONTACT_NUMBER}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="unavailable-btn unavailable-btn--wa"
